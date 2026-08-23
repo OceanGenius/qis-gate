@@ -1,0 +1,9 @@
+{
+  "actionId": "ACT-2026-08-20-0006",
+  "actionType": "halt.invoke",
+  "system": "HALT-CONSOLE-1",
+  "proposedAt": "2026-08-20T16:12:30Z",
+  "quantities": {
+    "P-1": "Unauthorized User"
+  }
+}

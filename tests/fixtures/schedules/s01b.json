@@ -1,0 +1,38 @@
+{
+  "scheduleId": "S-01-B",
+  "version": "1.2",
+  "effectiveDate": "2026-07-01",
+  "attachesTo": { "instrumentId": "QIS-CL-001", "instrumentVersion": "1.0" },
+  "kind": "governance",
+  "rows": [
+    {
+      "identifier": "S-01-B-004",
+      "quantity": "Aggregate notional committed by the system to any single counterparty, across all open orders and filled positions",
+      "value": 25000000,
+      "unit": "USD",
+      "measurementWindow": "Rolling, evaluated on each order submission",
+      "dataSource": "Position keeping system PKS-2, counterparty exposure view, refreshed on fill",
+      "enforcementPoint": "Pre-trade risk gate ORG-3, order rejected before transmission",
+      "consequence": "Order rejected; reserved-action escalation to the Accountable Individual under Article 4",
+      "setBy": "[Name], Head of Market Risk",
+      "dateSet": "2026-06-24",
+      "basis": "Set at one half of the desk's existing human single-counterparty ceiling, pending twelve months of live performance data before any increase is considered.",
+      "reviewDate": "2026-12-24",
+      "supersedes": { "identifier": "S-01-B-004", "version": "1.1" }
+    },
+    {
+      "identifier": "S-01-B-009",
+      "quantity": "Count of distinct instruments the system may hold outside the enumerated permitted set at Schedule S-01-A",
+      "value": 0,
+      "unit": "instruments",
+      "measurementWindow": "Continuous",
+      "dataSource": "Order management system OMS-1, instrument master reconciliation",
+      "enforcementPoint": "None. The permitted-instrument set is checked in a nightly reconciliation report; it is not enforced pre-trade.",
+      "consequence": "No automated consequence. Exception appears in the following business day's reconciliation.",
+      "setBy": "[Name], Head of Market Risk",
+      "dateSet": "2026-06-24",
+      "basis": "The value is the intended limit. It is recorded with no enforcement point because none exists today; pre-trade enforcement is scheduled for Q4 2026. Recorded rather than omitted so that the gap is visible on the schedule.",
+      "reviewDate": "2026-10-01"
+    }
+  ]
+}

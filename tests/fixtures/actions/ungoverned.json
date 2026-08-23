@@ -1,0 +1,9 @@
+{
+  "actionId": "ACT-2026-08-20-0004",
+  "actionType": "order.submit",
+  "system": "OMS-1",
+  "proposedAt": "2026-08-20T15:02:44Z",
+  "quantities": {
+    "S-01-B-999": 5
+  }
+}

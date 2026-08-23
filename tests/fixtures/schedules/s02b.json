@@ -1,0 +1,22 @@
+{
+  "scheduleId": "S-02-B",
+  "version": "1.0",
+  "effectiveDate": "2026-07-01",
+  "attachesTo": { "instrumentId": "QIS-CL-002", "instrumentVersion": "1.0" },
+  "kind": "governance",
+  "rows": [
+    {
+      "identifier": "P-1",
+      "quantity": "Persons authorized to invoke the manual halt",
+      "value": ["Jane Doe", "John Smith"],
+      "dataSource": "Operator roster, access-control system",
+      "measurementWindow": "Continuous",
+      "enforcementPoint": "Halt console access control",
+      "consequence": "Access revoked on removal from the roster",
+      "setBy": "[Name], Head of Market Risk",
+      "dateSet": "2026-06-24",
+      "basis": "Limited to the two operators who completed halt-procedure training and hold the required sign-off authority.",
+      "reviewDate": "2026-12-24"
+    }
+  ]
+}

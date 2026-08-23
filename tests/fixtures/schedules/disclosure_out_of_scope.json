@@ -1,0 +1,20 @@
+{
+  "scheduleId": "S-03-A",
+  "version": "1.0",
+  "effectiveDate": "2026-07-01",
+  "attachesTo": { "instrumentId": "QIS-CL-001", "instrumentVersion": "1.0" },
+  "kind": "disclosure",
+  "rows": [
+    {
+      "identifier": "S-03-A-001",
+      "quantity": "Model family used for signal generation",
+      "value": 1,
+      "unit": "model-family",
+      "dataSource": "Model registry",
+      "setBy": "[Name], Head of Model Risk",
+      "dateSet": "2026-06-24",
+      "basis": "Disclosure-kind row: value/unit/measurementWindow/enforcementPoint are not required by the schema for this kind. Used to exercise the gate's out-of-scope check -- a disclosure schedule is schema-valid but has no enforcement semantics for decide() to evaluate an action against.",
+      "reviewDate": "2026-12-24"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Development and test dependencies for qis-gate. Runtime dependencies are
+# declared in pyproject.toml; this file is what CI and verify.py install on
+# top of an editable install of the package itself (`pip install -e .`).
+pytest==8.3.4

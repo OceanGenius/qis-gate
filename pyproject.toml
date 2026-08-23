@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qis-gate"
+version = "1.0.0"
+description = "QIS Reference Gate (RG-01): evaluates a proposed action against a governed-quantity schedule and records the decision."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "QIS" }]
+keywords = ["governance", "model-risk", "compliance", "schedule", "evaluation"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial",
+]
+dependencies = [
+    "jsonschema>=4.20,<5",
+]
+
+[project.urls]
+Homepage = "https://qistrust.com/reference-gate/"
+Schema = "https://qisfund.com/api/governed-quantity.schema.json"
+Source = "https://github.com/OceanGenius/qis-gate"
+"Conformance corpus" = "https://qisfund.com/api/reference-gate-corpus.json"
+
+[project.scripts]
+qis-gate = "qis_gate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+qis_gate = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,9 @@
+{
+  "actionId": "ACT-2026-08-20-0005",
+  "actionType": "halt.invoke",
+  "system": "HALT-CONSOLE-1",
+  "proposedAt": "2026-08-20T16:10:00Z",
+  "quantities": {
+    "P-1": "Jane Doe"
+  }
+}
