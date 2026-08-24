@@ -150,3 +150,26 @@ def test_evaluate_disclosure_schedule_fails_closed():
                       "--action", action_path("disclosure_probe.json"))
     assert result.returncode == 1
     assert "FAIL" in result.stdout
+
+
+def test_inspect_shows_marque_and_kya_for_a_recorded_decision(tmp_path):
+    ledger_path = str(tmp_path / "ledger.jsonl")
+    r1 = run_cli("evaluate", "--schedule", schedule_path("s01b.json"),
+                 "--action", action_path("within_limits.json"),
+                 "--ledger", ledger_path, "--format", "json")
+    assert r1.returncode == 0, r1.stderr
+    record_id = json.loads(r1.stdout)["recordId"]
+
+    result = run_cli("inspect", "--record", record_id, "--ledger", ledger_path)
+    assert result.returncode == 0, result.stderr
+    assert "QIS-MQ-01" in result.stdout
+    assert "D01" in result.stdout
+    assert "Agent Authority Grant" in result.stdout
+
+
+def test_inspect_unknown_record_exits_two(tmp_path):
+    ledger_path = str(tmp_path / "ledger.jsonl")
+    run_cli("evaluate", "--schedule", schedule_path("s01b.json"),
+            "--action", action_path("within_limits.json"), "--ledger", ledger_path)
+    result = run_cli("inspect", "--record", "RG-DOES-NOT-EXIST", "--ledger", ledger_path)
+    assert result.returncode == 2

@@ -1,0 +1,66 @@
+{
+ "$schema": "https://qisfund.com/api/instrument-index.json",
+ "description": "Which MARQUE question and KYA dimension each clause-library instrument implements and verifies -- the same mapping expressed as graph edges in api/graph.json, published here as a direct lookup by instrument id. `qis-gate inspect` uses this to answer, for one evaluation record, what it actually implicates.",
+ "instruments": {
+  "QIS-CL-001": {
+   "kya": {
+    "id": "D01",
+    "name": "Authority"
+   },
+   "marque": {
+    "id": "QIS-MQ-01",
+    "key": "authority",
+    "name": "Authority"
+   },
+   "title": "The Agent Authority Grant"
+  },
+  "QIS-CL-002": {
+   "kya": {
+    "id": "D03",
+    "name": "Drift"
+   },
+   "marque": {
+    "id": "QIS-MQ-03",
+    "key": "drift",
+    "name": "Drift"
+   },
+   "title": "The Kill-Switch Covenant"
+  },
+  "QIS-CL-003": {
+   "kya": {
+    "id": "D11",
+    "name": "Third-party dependency"
+   },
+   "marque": {
+    "id": "QIS-MQ-06",
+    "key": "identity",
+    "name": "Identity"
+   },
+   "title": "Model Provenance Representations"
+  },
+  "QIS-CL-004": {
+   "kya": {
+    "id": "D07",
+    "name": "Systemic behavior"
+   },
+   "marque": {
+    "id": "QIS-MQ-07",
+    "key": "systemic",
+    "name": "Systemic behavior"
+   },
+   "title": "The Stressed Conditions Annex"
+  },
+  "QIS-CL-005": {
+   "kya": {
+    "id": "D08",
+    "name": "Conformance"
+   },
+   "marque": {
+    "id": "QIS-MQ-08",
+    "key": "standards",
+    "name": "Standards & interoperability"
+   },
+   "title": "The Schedule Set"
+  }
+ }
+}

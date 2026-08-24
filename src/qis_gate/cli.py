@@ -1,20 +1,29 @@
 """qis-gate: the reference gate's command-line interface.
 
-Four subcommands. Three match build-spec-reference-gate.md §4 exactly:
+Five subcommands. Three match build-spec-reference-gate.md §4 exactly:
 
     qis-gate evaluate --schedule <path|url> --action <path> [--ledger <path>]
     qis-gate verify --ledger <path>
     qis-gate explain --record <id> --ledger <path>
 
-The fourth, `demo`, takes no arguments at all -- it evaluates a bundled
-copy of the paper's own worked example so `pip install` to seeing
-PERMIT_ADVISORY happen is one command, with nothing to point at a file for
-first. It is not part of the spec; it exists because "run it yourself" is
-the whole credibility argument for a reference implementation, and that
-argument is only as strong as how little friction stands between installing
-this and seeing it work.
+Two are not part of that spec, added because each closes a real, specific
+gap rather than adding surface for its own sake:
 
-Exit codes, used consistently across all four subcommands so a script or
+`demo` takes no arguments at all -- it evaluates a bundled copy of the
+paper's own worked example so `pip install` to seeing PERMIT_ADVISORY
+happen is one command, with nothing to point at a file for first. "Run it
+yourself" is the whole credibility argument for a reference implementation,
+and that argument is only as strong as how little friction stands between
+installing this and seeing it work.
+
+`inspect` answers a question `explain` deliberately does not: not just what
+the gate decided, but which MARQUE question and KYA dimension that decision
+actually implicates. A decision is only evidence *of* something if it is
+legible against the framework it came from -- otherwise it's a ledger
+entry nobody can place. See linkage.py's module docstring for what makes
+this glue rather than a new subsystem.
+
+Exit codes, used consistently across all five subcommands so a script or
 pre-commit hook can branch on them without parsing output:
 
     0   A decision was reached and it was permissive (PERMIT or
@@ -45,6 +54,7 @@ from qis_gate.errors import ActionInvalidError, LedgerError, LedgerTamperError, 
 from qis_gate.explain import render as render_explanation
 from qis_gate.hashing import content_hash
 from qis_gate.ledger import Ledger
+from qis_gate.linkage import describe_record
 from qis_gate.models import EvaluationRecord, Finding
 from qis_gate.schema import fetch_live_schema, load_action, load_schedule
 
@@ -211,6 +221,16 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return _finish(args, record)
 
 
+def cmd_inspect(args: argparse.Namespace) -> int:
+    ledger = Ledger.load(args.ledger)
+    record = ledger.get(args.record)
+    if record is None:
+        print("error: no record %r in ledger %r" % (args.record, args.ledger), file=sys.stderr)
+        return 2
+    print(describe_record(record))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="qis-gate",
@@ -242,6 +262,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_explain.add_argument("--ledger", required=True, help="path to the ledger containing the record")
     p_explain.add_argument("--format", choices=["text", "json"], default="text")
     p_explain.set_defaults(func=cmd_explain)
+
+    p_inspect = subparsers.add_parser(
+        "inspect", help="show which MARQUE question and KYA dimension a recorded decision implicates")
+    p_inspect.add_argument("--record", required=True, help="record id to inspect")
+    p_inspect.add_argument("--ledger", required=True, help="path to the ledger containing the record")
+    p_inspect.set_defaults(func=cmd_inspect)
 
     return parser
 

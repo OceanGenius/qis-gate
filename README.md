@@ -186,9 +186,20 @@ qis-gate evaluate --schedule <path|url> --action <path> [--ledger <path>]
 qis-gate verify --ledger <path>
 
 qis-gate explain --record <id> --ledger <path> [--format text|json]
+
+qis-gate inspect --record <id> --ledger <path>
 ```
 
-**Exit codes** are consistent across all four subcommands:
+`inspect` answers what `explain` deliberately doesn't: not what the gate
+decided, but which MARQUE question and KYA evidence dimension that
+decision actually implicates, resolved from the schedule's own
+`attachesTo.instrumentId` against the bundled instrument index (also
+published at
+[`qisfund.com/api/instrument-index.json`](https://qisfund.com/api/instrument-index.json)).
+A decision is only evidence *of* something if it's legible against the
+framework it came from.
+
+**Exit codes** are consistent across all five subcommands:
 
 | Code | Meaning |
 |---|---|
