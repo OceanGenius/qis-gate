@@ -1,0 +1,23 @@
+{
+  "scheduleId": "S-99-Y",
+  "version": "1.0",
+  "effectiveDate": "2026-07-01",
+  "attachesTo": { "instrumentId": "QIS-CL-999", "instrumentVersion": "1.0" },
+  "kind": "governance",
+  "rows": [
+    {
+      "identifier": "S-99-Y-001",
+      "quantity": "Deliberately incomplete row -- fixture for schema-invalid FAIL_CLOSED test",
+      "value": 100,
+      "unit": "USD",
+      "measurementWindow": "Continuous",
+      "dataSource": "Test fixture",
+      "enforcementPoint": "Test gate",
+      "consequence": "n/a",
+      "setBy": "[Name], Test",
+      "dateSet": "2026-06-24",
+      "basis": "This row intentionally omits `enforcementStatus`, which the governed-quantity schema's governance conditional requires as of version 1.1.0. Used to exercise the FAIL_CLOSED path -- do not add enforcementStatus here.",
+      "reviewDate": "2026-12-24"
+    }
+  ]
+}

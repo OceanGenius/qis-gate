@@ -10,7 +10,7 @@ compliance determination. See README.md for what it is and is not, stated
 once, in one place, rather than repeated in every module's docstring.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 from qis_gate.decision import decide
 from qis_gate.ledger import Ledger

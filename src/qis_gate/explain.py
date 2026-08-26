@@ -69,7 +69,9 @@ def render(record: dict[str, Any]) -> str:
         elif "observed" in finding:
             lines.append("      observed %s" % _fmt_value(finding["observed"]))
         if finding.get("enforcementPoint"):
-            lines.append("      enforcement: %s" % finding["enforcementPoint"])
+            status = finding.get("enforcementStatus")
+            label = "enforcement (%s)" % status if status else "enforcement"
+            lines.append("      %s: %s" % (label, finding["enforcementPoint"]))
         if finding.get("setBy"):
             lines.append("      set by %s on %s" % (finding.get("setBy", "?"), finding.get("dateSet", "?")))
         lines.append("      %s" % finding.get("reason", ""))

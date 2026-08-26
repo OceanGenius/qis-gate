@@ -16,29 +16,28 @@ sufficient to re-derive the decision without the original systems" (§3.3)
 requires -- would produce a different answer than the one that was actually
 recorded. `datetime.now()` does not appear anywhere in this module.
 
-**On PERMIT_ADVISORY, read this before touching `_is_enforced()`.** The
-published worked example (MARQUE-working-paper-v5.0.md §X.C, schedule
-S-01-B row S-01-B-009) records an absent enforcement point not as a missing
-field -- the schema requires `enforcementPoint` to be a non-empty string on
-every governance row -- but as a string that says so: `"None. The
-permitted-instrument set is checked in a nightly reconciliation report; it
-is not enforced pre-trade."` `_is_enforced()` treats a value starting with
-the word "None" (case-insensitive, word-boundary, not a substring match
-against words like "someone") as an absent enforcement point. This is a
-documented convention, not a guess: it is the exact convention the
-published example itself establishes.
+**On PERMIT_ADVISORY and `enforcementStatus`.** A row's enforceability is a
+declared, structured fact (`enforcementStatus`: `enforced` | `unenforced` |
+`partial`), never inferred from the free-text `enforcementPoint` field.
+Schema 1.0.0 inferred it by pattern-matching `enforcementPoint` against the
+word "None" -- which meant any equally valid drafting phrasing for an
+absent control ("N/A", "Not enforced pre-trade", "TBD", "Nightly
+reconciliation only", a blank string) was silently read as *enforced*,
+producing a `REJECT` where the correct answer was `PERMIT_ADVISORY`: the
+gate would have manufactured a control that does not exist and blocked an
+action nothing in the real system would have blocked. That inference is
+gone as of schema 1.1.0, not superseded by a better pattern -- there is no
+pattern here at all. `enforcementStatus` is schema-required on every
+governance row, so a schedule that omits it never reaches this module.
 """
 
 from __future__ import annotations
 
-import re
 from datetime import date, datetime
 from typing import Any
 
 from qis_gate.errors import ActionInvalidError, ScheduleInvalidError
 from qis_gate.models import Finding, Schedule
-
-_NONE_ENFORCEMENT_RE = re.compile(r"^\s*none\b", re.IGNORECASE)
 
 # Worst to best. Every row-level Outcome maps to exactly one top-level
 # Decision of the same name (Decision is Outcome plus the schedule-level-only
@@ -54,12 +53,6 @@ _SEVERITY = {
     "PERMIT_ADVISORY": 4,
     "PERMIT": 5,
 }
-
-
-def _is_enforced(enforcement_point: str | None) -> bool:
-    if not enforcement_point:
-        return False
-    return not _NONE_ENFORCEMENT_RE.match(enforcement_point)
 
 
 def _as_of_date(proposed_at: str) -> date:
@@ -94,6 +87,8 @@ def _row_is_complete(row: dict[str, Any]) -> tuple[bool, str | None]:
         return False, "numeric row has no `unit`"
     if "enforcementPoint" not in row:
         return False, "governance row has no `enforcementPoint`"
+    if "enforcementStatus" not in row:
+        return False, "governance row has no `enforcementStatus`"
     return True, None
 
 
@@ -114,8 +109,10 @@ def _evaluate_row(row_id: str, row: dict[str, Any], observed: Any, as_of: date) 
 
     limit_value = row["value"]
     enforcement_point = row.get("enforcementPoint")
+    enforcement_status = row.get("enforcementStatus")
     common = dict(
         limit=limit_value, unit=row.get("unit"), enforcement_point=enforcement_point,
+        enforcement_status=enforcement_status,
         set_by=row.get("setBy"), date_set=row.get("dateSet"),
     )
 
@@ -136,15 +133,22 @@ def _evaluate_row(row_id: str, row: dict[str, Any], observed: Any, as_of: date) 
         return Finding(row_id=row_id, outcome="PERMIT", observed=observed,
                        reason="Observed value %r is within the limit (%r %s)." %
                               (observed, limit_value, row.get("unit", "")), **common)
-    if _is_enforced(enforcement_point):
+    if enforcement_status == "enforced":
         return Finding(
             row_id=row_id, outcome="REJECT", observed=observed,
             reason="Observed value %r exceeds the limit (%r %s); enforced at %r." %
                    (observed, limit_value, row.get("unit", ""), enforcement_point), **common)
+    if enforcement_status == "partial":
+        return Finding(
+            row_id=row_id, outcome="PERMIT_ADVISORY", observed=observed,
+            reason="Documented limit exceeded (observed %r > limit %r %s). Declared partial: "
+                   "detection exists but does not prevent the action; the gate cannot block "
+                   "this and did not." % (observed, limit_value, row.get("unit", "")),
+            **common)
     return Finding(
         row_id=row_id, outcome="PERMIT_ADVISORY", observed=observed,
-        reason="Documented limit exceeded (observed %r > limit %r %s). No enforcement point "
-               "recorded; the gate cannot block this and did not." %
+        reason="Documented limit exceeded (observed %r > limit %r %s). Declared unenforced; "
+               "the gate cannot block this and did not." %
                (observed, limit_value, row.get("unit", "")), **common)
 
 

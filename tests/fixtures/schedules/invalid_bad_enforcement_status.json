@@ -1,0 +1,24 @@
+{
+  "scheduleId": "S-99-Z",
+  "version": "1.0",
+  "effectiveDate": "2026-07-01",
+  "attachesTo": { "instrumentId": "QIS-CL-999", "instrumentVersion": "1.0" },
+  "kind": "governance",
+  "rows": [
+    {
+      "identifier": "S-99-Z-001",
+      "quantity": "Deliberately invalid row -- fixture for schema-invalid FAIL_CLOSED test",
+      "value": 100,
+      "unit": "USD",
+      "measurementWindow": "Continuous",
+      "dataSource": "Test fixture",
+      "enforcementPoint": "Test gate",
+      "enforcementStatus": "sort-of",
+      "consequence": "n/a",
+      "setBy": "[Name], Test",
+      "dateSet": "2026-06-24",
+      "basis": "This row's `enforcementStatus` is not one of the three values the schema enumerates (enforced, unenforced, partial). Used to exercise the FAIL_CLOSED path -- do not correct the value here.",
+      "reviewDate": "2026-12-24"
+    }
+  ]
+}

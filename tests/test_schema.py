@@ -31,6 +31,26 @@ def test_load_schedule_rejects_a_row_missing_enforcement_point():
     assert exc.document["scheduleId"] == "S-99-X"
 
 
+def test_load_schedule_rejects_a_governance_row_missing_enforcement_status():
+    # enforcementStatus is required on every governance row as of schema
+    # 1.1.0 -- a schedule that omits it must never reach decide().
+    with pytest.raises(ScheduleInvalidError) as excinfo:
+        load_schedule(schedule_path("invalid_missing_enforcement_status.json"))
+    exc = excinfo.value
+    assert any("enforcementStatus" in msg for msg in exc.validation_errors)
+    assert exc.document["scheduleId"] == "S-99-Y"
+
+
+def test_load_schedule_rejects_an_unrecognized_enforcement_status():
+    # "sort-of" is not enforced/unenforced/partial -- the schema's enum
+    # rejects it rather than decide() silently treating an unknown value
+    # as one of the three.
+    with pytest.raises(ScheduleInvalidError) as excinfo:
+        load_schedule(schedule_path("invalid_bad_enforcement_status.json"))
+    exc = excinfo.value
+    assert exc.document["scheduleId"] == "S-99-Z"
+
+
 def test_load_schedule_rejects_unparseable_json(tmp_path):
     bad = tmp_path / "not_json.json"
     bad.write_text("{ this is not json", encoding="utf-8")

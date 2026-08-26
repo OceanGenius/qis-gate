@@ -98,6 +98,7 @@ class Finding:
     limit: Any = None
     unit: Optional[str] = None
     enforcement_point: Optional[str] = None
+    enforcement_status: Optional[str] = None
     set_by: Optional[str] = None
     date_set: Optional[str] = None
 
@@ -116,6 +117,7 @@ class Finding:
             ("limit", self.limit),
             ("unit", self.unit),
             ("enforcementPoint", self.enforcement_point),
+            ("enforcementStatus", self.enforcement_status),
             ("setBy", self.set_by),
             ("dateSet", self.date_set),
         ):

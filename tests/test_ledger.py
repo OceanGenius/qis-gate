@@ -6,15 +6,26 @@ from qis_gate.errors import LedgerTamperError
 from qis_gate.ledger import Ledger
 
 
-def _bare_record(record_id, decision="PERMIT"):
+def _bare_record(record_id, decision="PERMIT", gate_version="1.0.0"):
     return {
-        "recordId": record_id, "gateVersion": "1.0.0", "evaluatedAt": "2026-08-20T00:00:00Z",
+        "recordId": record_id, "gateVersion": gate_version, "evaluatedAt": "2026-08-20T00:00:00Z",
         "action": {"actionId": "ACT-1", "actionType": None, "system": None},
         "schedule": {"scheduleId": "S-01-B", "version": "1.2",
                      "attachesTo": {"instrumentId": "QIS-CL-001", "instrumentVersion": "1.0"},
                      "scheduleHash": "sha256:deadbeef"},
         "decision": decision, "findings": [], "anchor": None,
     }
+
+
+def test_verify_passes_across_a_ledger_spanning_two_gate_versions(tmp_path):
+    # verify() checks content hashes, not gateVersion -- a record written
+    # by 1.0.0 must remain valid and readable once the gate that appended
+    # the next record is 1.1.0. gateVersion is metadata on the record, not
+    # an input to the chain-integrity check.
+    ledger = Ledger(str(tmp_path / "ledger.jsonl"))
+    ledger.append(_bare_record("R-1", gate_version="1.0.0"))
+    ledger.append(_bare_record("R-2", gate_version="1.1.0"))
+    assert ledger.verify() == 2
 
 
 def test_empty_ledger_loads_and_verifies(tmp_path):

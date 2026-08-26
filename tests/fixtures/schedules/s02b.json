@@ -12,6 +12,7 @@
       "dataSource": "Operator roster, access-control system",
       "measurementWindow": "Continuous",
       "enforcementPoint": "Halt console access control",
+      "enforcementStatus": "enforced",
       "consequence": "Access revoked on removal from the roster",
       "setBy": "[Name], Head of Market Risk",
       "dateSet": "2026-06-24",

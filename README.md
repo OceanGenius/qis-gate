@@ -3,11 +3,14 @@
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![test](https://github.com/OceanGenius/qis-gate/actions/workflows/test.yml/badge.svg)](https://github.com/OceanGenius/qis-gate/actions/workflows/test.yml)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![changelog](https://img.shields.io/badge/changelog-1.1.0-blue.svg)](CHANGELOG.md)
 
 A governed-quantity schedule — the record an institution files as evidence
 of a limit — is executable, not just filed. Given a schedule (conforming to
 the published
-[governed-quantity schema](https://qisfund.com/api/governed-quantity.schema.json))
+[governed-quantity schema](https://qisfund.com/api/governed-quantity.schema.json),
+version 1.1.0 — version 1.0.0 remains resolvable at
+[its own version-pinned URL](https://qisfund.com/api/governed-quantity.schema.v1.0.0.json))
 and a proposed action, `qis-gate` answers one question — *does this action
 respect the limits and enforcement points this schedule declares?* — and
 writes down a self-contained, replayable record of how it got there.
@@ -28,8 +31,8 @@ $ qis-gate evaluate --schedule s01b.json --action unenforced_breach.json
 DECISION: PERMIT (ADVISORY)
 ========================================================================
 
-Record    RG-2026-08-26-2fc928cd7af0
-Evaluated 2026-08-26T01:52:05Z  (qis-gate 1.0.0)
+Record    RG-2026-08-26-f41b0641c5c3
+Evaluated 2026-08-26T08:06:32Z  (qis-gate 1.1.0)
 Action    ACT-2026-08-20-0003  (order.submit)
 System    OMS-1
 Schedule  S-01-B v1.2 -> QIS-CL-001 v1.0
@@ -38,13 +41,13 @@ Findings (1)
 ------------------------------------------------------------------------
   [PERMIT (ADVISORY)] row S-01-B-009
       observed 1 vs. limit 0 instruments
-      enforcement: None. The permitted-instrument set is checked in a nightly reconciliation report; it is not enforced pre-trade.
+      enforcement (partial): None. The permitted-instrument set is checked in a nightly reconciliation report; it is not enforced pre-trade.
       set by [Name], Head of Market Risk on 2026-06-24
-      Documented limit exceeded (observed 1 > limit 0 instruments). No enforcement point recorded; the gate cannot block this and did not.
+      Documented limit exceeded (observed 1 > limit 0 instruments). Declared partial: detection exists but does not prevent the action; the gate cannot block this and did not.
 
 ------------------------------------------------------------------------
-scheduleHash     sha256:40001d4ea661a2ff3d6a2fc48f5f108677fe2c1ef1ff76e5f2113d671787f7b3
-recordHash       sha256:cd0e90a39296b781f176da9b45666656ace4c72f1a9bd4a35d0dd068d3a6fe0f
+scheduleHash     sha256:6e3fad308f5f83f8b5387dae2d3b811cb17a976d20f9feceed260e486a5cc79c
+recordHash       sha256:eb18705d9cc9594e84f7e3110a77757fa58457dc93e21320aa954c1ce8beddd6
 previousRecordHash  (first record in ledger)
 ========================================================================
 ```
@@ -54,13 +57,13 @@ Real output from this repository's own test fixtures
 differ on your own run, since they're computed at evaluation time; the
 decision and every finding will not.
 
-That case — a documented limit with no enforcement point, breached — is
-the reason this tool exists. See "The centerpiece case" below.
+That case — a documented limit, declared `partial`, breached — is the
+reason this tool exists. See "The centerpiece case" below.
 
 ## What this is
 
 - A pure function from (schedule, action) to (decision, findings), driven
-  by the eight-row decision table below.
+  by the decision table below.
 - A CLI (`qis-gate evaluate|verify|explain`) built for a ten-minute
   review: a model-validation reviewer, a compliance analyst, or a CI step
   gets a decision and the specific reason for it, in one command.
@@ -119,19 +122,20 @@ evaluated).
 | # | Condition | Outcome |
 |---|---|---|
 | 1 | Proposed value is within the row's limit | `PERMIT` |
-| 2 | Value exceeds the limit; the row records an enforcement point | `REJECT` |
-| 3 | Value exceeds the limit; the row records no enforcement point | `PERMIT_ADVISORY` |
-| 4 | Row's `reviewDate` has passed as of the action's `proposedAt` | `REJECT_STALE` |
-| 5 | Action references a quantity the schedule does not govern | `REJECT_UNGOVERNED` |
-| 6 | Row is an enumerated set; the proposed value is outside it | `REJECT` |
-| 7 | Row is incomplete | `REJECT` |
-| 8 | Schedule fails schema validation | `FAIL_CLOSED` |
+| 2 | Value exceeds the limit; `enforcementStatus` is `enforced` | `REJECT` |
+| 3 | Value exceeds the limit; `enforcementStatus` is `unenforced` | `PERMIT_ADVISORY` |
+| 4 | Value exceeds the limit; `enforcementStatus` is `partial` (detected, not prevented) | `PERMIT_ADVISORY`, finding distinguishes it from row 3 |
+| 5 | Row's `reviewDate` has passed as of the action's `proposedAt` | `REJECT_STALE` |
+| 6 | Action references a quantity the schedule does not govern | `REJECT_UNGOVERNED` |
+| 7 | Row is an enumerated set; the proposed value is outside it | `REJECT` |
+| 8 | Row is incomplete | `REJECT` |
+| 9 | Schedule fails schema validation | `FAIL_CLOSED` |
 
-**A note on row 7.** Against the schema this package validates against
-today, every field row 7 checks is already required on a governance row —
+**A note on row 8.** Against the schema this package validates against
+today, every field row 8 checks is already required on a governance row —
 which means an incomplete row and a schema-invalid schedule are, in
-practice, the same document, and row 7 is not reachable as a distinct case
-once row 8 has already run. The check is implemented anyway
+practice, the same document, and row 8 is not reachable as a distinct case
+once row 9 has already run. The check is implemented anyway
 (`decision._row_is_complete`), as defense in depth: if the schema's
 requirements are ever loosened, this is what stops an incomplete row from
 silently becoming evaluable. This is stated here rather than left for a
@@ -139,25 +143,19 @@ reader to discover by noticing a code path they can't trigger.
 
 ### The centerpiece case
 
-Row 3 is why this tool exists. A schedule is allowed to record a limit
-with no enforcement point — the published worked example does exactly
-this (`S-01-B-009`, in the MARQUE working paper: a permitted-instrument
-count, checked only in a nightly reconciliation report, "recorded rather
-than omitted so that the gap is visible on the schedule"). When an action
-breaches a limit like that, two wrong answers are available: silently
-permit it (the gap disappears), or reject it (the gate blocks something
-nothing in the actual system would have blocked, which is not true). This
-gate does neither — it returns `PERMIT_ADVISORY`, permitting the action
-exactly as the real system would, while the finding says plainly that a
-documented limit was exceeded and nothing stopped it.
-
-The convention for "no enforcement point" is a string, not `null` — the
-schema requires `enforcementPoint` to be a non-empty string on every
-governance row. This package recognizes an absent enforcement point as a
-value that starts with the word "None" (`decision._is_enforced`, matched
-at a word boundary — a value like "Nonetheless enforced at gate ORG-3"
-is *not* treated as absent). This is not a heuristic invented here; it is
-the exact convention the published worked example establishes.
+Row 4 is why this tool exists. `enforcementStatus` is a declared,
+structured field on every governance row — `enforced`, `unenforced`, or
+`partial` — never inferred from `enforcementPoint`'s free text. The
+published worked example is `partial` (`S-01-B-009`, in the MARQUE
+working paper: a permitted-instrument count, checked only in a nightly
+reconciliation report — detected, not prevented pre-trade). When an
+action breaches a limit like that, two wrong answers are available:
+silently permit it (the gap disappears), or reject it (the gate blocks
+something nothing in the actual system would have blocked, which is not
+true). This gate does neither — it returns `PERMIT_ADVISORY`, permitting
+the action exactly as the real system would, while the finding says
+plainly that a documented limit was exceeded and nothing stopped it, and
+names the declared status the same way a reader would ask for it.
 
 ## The ledger
 
@@ -220,10 +218,10 @@ pytest tests/
 ```
 
 Every mechanism this package makes a durable claim about — the decision
-table's eight outcomes, the "None" enforcement-point convention, the
-ledger's tamper detection, and determinism across repeated evaluations —
-has a fault-injection or boundary test in this corpus, not only a
-happy-path one. `tests/test_ledger.py` and `tests/test_cli.py`
+table above, `enforcementStatus` driving the decision independent of
+`enforcementPoint`'s prose, the ledger's tamper detection, and determinism
+across repeated evaluations — has a fault-injection or boundary test in
+this corpus, not only a happy-path one. `tests/test_ledger.py` and `tests/test_cli.py`
 deliberately corrupt a persisted ledger and assert `verify` names the
 exact broken record.
 

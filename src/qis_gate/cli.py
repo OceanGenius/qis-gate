@@ -215,7 +215,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
     action = load_action(os.path.join(_DATA_DIR, "demo_action.json"))
     if args.format != "json":
         print("Evaluating the real S-01-B worked example from the MARQUE working paper:")
-        print("a documented limit (row S-01-B-009) with no enforcement point, breached.\n")
+        print("a documented limit (row S-01-B-009) declared partial -- detected, not prevented -- breached.\n")
     decision_value, findings = decide(schedule, action)
     record = _build_record(schedule.document, action, decision_value, findings)
     return _finish(args, record)

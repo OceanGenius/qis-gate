@@ -7,30 +7,80 @@ this is the case the whole artifact was built to demonstrate.
 
 import pytest
 
-from qis_gate.decision import _is_enforced, decide
+from qis_gate.decision import decide
 from qis_gate.errors import ActionInvalidError, ScheduleInvalidError
+from qis_gate.models import Schedule
 from qis_gate.schema import load_action, load_schedule
 
 from conftest import action_path, schedule_path
 
 
-# -- The "None" enforcement-point convention, at its word boundary. --------
-# Established by the published worked example itself (S-01-B-009): an
-# absent enforcement point is a string starting with the word "None", not
-# JSON null (the schema forbids null here). The check must not fire on a
-# word that merely *starts with* the same four letters.
+def _breach_schedule(enforcement_point, enforcement_status):
+    return Schedule(document={
+        "scheduleId": "TEST-S", "version": "1", "effectiveDate": "2026-01-01",
+        "attachesTo": {"instrumentId": "QIS-CL-001", "instrumentVersion": "1.0"},
+        "kind": "governance",
+        "rows": [{
+            "identifier": "R-1", "quantity": "test quantity", "value": 0, "unit": "instruments",
+            "measurementWindow": "continuous", "dataSource": "test",
+            "enforcementPoint": enforcement_point, "enforcementStatus": enforcement_status,
+            "consequence": "test", "setBy": "Test", "dateSet": "2026-01-01",
+            "basis": "test", "reviewDate": "2026-12-31",
+        }],
+    })
 
-@pytest.mark.parametrize("enforcement_point,expected", [
-    ("None. No enforcement point exists today.", False),
-    ("none recorded", False),
-    ("NONE - not enforced pre-trade", False),
-    ("Nonetheless enforced at gate ORG-3", True),  # "None" is not a whole word here
-    ("Pre-trade risk gate ORG-3", True),
-    (None, False),
-    ("", False),
+
+_BREACH_ACTION = {"actionId": "ACT-TEST", "proposedAt": "2026-01-01T00:00:00Z", "quantities": {"R-1": 1}}
+
+
+# -- Regression suite for the "None" string-match defect. -------------------
+# Schema 1.0.0 inferred enforcement from enforcementPoint's free text by
+# checking whether it started with the word "None". Every string below
+# except the last two is a real drafting phrasing for an unenforced limit
+# that old code would have silently read as *enforced* -- producing REJECT
+# where the correct answer was PERMIT_ADVISORY. This does not test that one
+# string is handled correctly; it proves the prose has no influence on the
+# decision at all, by pairing every one of them with an explicit
+# enforcementStatus="enforced" and asserting REJECT regardless of what the
+# text says. This must fail against the pre-1.1.0 decision.py and pass
+# against this one.
+@pytest.mark.parametrize("enforcement_point", [
+    "None. No enforcement point exists today.",
+    "none recorded",
+    "NONE - not enforced pre-trade",
+    "N/A",
+    "Not enforced pre-trade",
+    "TBD -- pre-trade enforcement scheduled Q4",
+    "Nightly reconciliation report only",
+    "",
+    "Nonetheless enforced at gate ORG-3",
+    "Pre-trade risk gate ORG-3",
 ])
-def test_is_enforced_matches_only_the_whole_word_none(enforcement_point, expected):
-    assert _is_enforced(enforcement_point) is expected
+def test_enforcement_status_drives_the_decision_never_the_prose(enforcement_point):
+    schedule = _breach_schedule(enforcement_point, "enforced")
+    decision, findings = decide(schedule, _BREACH_ACTION)
+    assert decision == "REJECT"
+    assert findings[0].enforcement_status == "enforced"
+
+
+def test_enforcement_status_unenforced_is_advisory_regardless_of_prose():
+    schedule = _breach_schedule("Pre-trade risk gate ORG-3", "unenforced")
+    decision, findings = decide(schedule, _BREACH_ACTION)
+    assert decision == "PERMIT_ADVISORY"
+    assert "unenforced" in findings[0].reason.lower()
+
+
+def test_enforcement_status_partial_is_advisory_and_says_detection_not_prevention():
+    # The state the old binary could not express: a control exists that
+    # detects the breach but does not prevent it (reconciliation, alerting,
+    # after-the-fact review) -- distinct from "no control at all".
+    schedule = _breach_schedule(
+        "Checked in a nightly reconciliation report; not enforced pre-trade.", "partial")
+    decision, findings = decide(schedule, _BREACH_ACTION)
+    assert decision == "PERMIT_ADVISORY"
+    assert findings[0].enforcement_status == "partial"
+    assert "detection exists" in findings[0].reason.lower()
+    assert "does not prevent" in findings[0].reason.lower()
 
 
 def _decide(schedule_file, action_file):
