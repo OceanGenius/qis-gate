@@ -28,8 +28,8 @@ $ qis-gate evaluate --schedule s01b.json --action unenforced_breach.json
 DECISION: PERMIT (ADVISORY)
 ========================================================================
 
-Record    RG-2026-08-23-5f3f883d2252
-Evaluated 2026-08-23T09:44:20Z  (qis-gate 1.0.0)
+Record    RG-2026-08-26-2fc928cd7af0
+Evaluated 2026-08-26T01:52:05Z  (qis-gate 1.0.0)
 Action    ACT-2026-08-20-0003  (order.submit)
 System    OMS-1
 Schedule  S-01-B v1.2 -> QIS-CL-001 v1.0
@@ -43,8 +43,8 @@ Findings (1)
       Documented limit exceeded (observed 1 > limit 0 instruments). No enforcement point recorded; the gate cannot block this and did not.
 
 ------------------------------------------------------------------------
-scheduleHash     sha256:7823c38259ca37089e97d8eff302942f56dafa4cfb084f0720038df33ec98ea5
-recordHash       sha256:89753516dbb449dbe221e0c4c0456fc6a3494060aabf0356d5325c13b6c2921e
+scheduleHash     sha256:40001d4ea661a2ff3d6a2fc48f5f108677fe2c1ef1ff76e5f2113d671787f7b3
+recordHash       sha256:cd0e90a39296b781f176da9b45666656ace4c72f1a9bd4a35d0dd068d3a6fe0f
 previousRecordHash  (first record in ledger)
 ========================================================================
 ```

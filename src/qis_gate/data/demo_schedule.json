@@ -16,7 +16,7 @@
       "consequence": "Order rejected; reserved-action escalation to the Accountable Individual under Article 4",
       "setBy": "[Name], Head of Market Risk",
       "dateSet": "2026-06-24",
-      "basis": "Set at one half of the desk's existing human single-counterparty ceiling, pending twelve months of live performance data before any increase is considered.",
+      "basis": "Set at one half of the desk's existing human single-counterparty ceiling, on the reasoning that the system has no capacity to recognize a counterparty circumstance not present in its inputs. Prior value 50,000,000 was inherited from the desk limit at deployment and was never separately decided.",
       "reviewDate": "2026-12-24",
       "supersedes": { "identifier": "S-01-B-004", "version": "1.1" }
     },
