@@ -41,7 +41,7 @@ def test_schedule_hash_is_stable_for_the_same_document():
 
 
 def test_record_id_generation_is_deterministic_given_identical_inputs():
-    from qis_gate.cli import _make_record_id
+    from qis_gate.evaluate import make_record_id as _make_record_id
     id_a = _make_record_id("2026-08-20T14:22:03Z", "PERMIT", [{"rowId": "R-1", "outcome": "PERMIT"}],
                             "sha256:abc", "ACT-1")
     id_b = _make_record_id("2026-08-20T14:22:03Z", "PERMIT", [{"rowId": "R-1", "outcome": "PERMIT"}],
@@ -50,7 +50,7 @@ def test_record_id_generation_is_deterministic_given_identical_inputs():
 
 
 def test_record_id_changes_if_the_decision_changes():
-    from qis_gate.cli import _make_record_id
+    from qis_gate.evaluate import make_record_id as _make_record_id
     id_a = _make_record_id("2026-08-20T14:22:03Z", "PERMIT", [], "sha256:abc", "ACT-1")
     id_b = _make_record_id("2026-08-20T14:22:03Z", "REJECT", [], "sha256:abc", "ACT-1")
     assert id_a != id_b

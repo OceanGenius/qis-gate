@@ -186,6 +186,8 @@ qis-gate verify --ledger <path>
 qis-gate explain --record <id> --ledger <path> [--format text|json]
 
 qis-gate inspect --record <id> --ledger <path>
+
+qis-gate mcp
 ```
 
 `inspect` answers what `explain` deliberately doesn't: not what the gate
@@ -197,7 +199,13 @@ published at
 A decision is only evidence *of* something if it's legible against the
 framework it came from.
 
-**Exit codes** are consistent across all five subcommands:
+`mcp` takes no arguments and speaks the Model Context Protocol on stdin
+and stdout, for an agent to call before it acts. See
+"Use it from an agent (MCP)" below.
+
+**Exit codes** are consistent across every subcommand that reaches a
+decision (`mcp` is a long-running server and returns `0` when its input
+stream closes):
 
 | Code | Meaning |
 |---|---|
@@ -242,3 +250,60 @@ for Institutional Accountability Beyond Model
 Risk](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7285180)*. Page
 with the worked example and its relationship to MARQUE/KYA:
 [qistrust.com/reference-gate](https://qistrust.com/reference-gate/).
+
+## Use it from an agent (MCP)
+
+The gate answers a person at a terminal and a step in CI. Both of those are
+after the fact, or beside it. MCP lets the agent ask before it acts, which is
+the only moment a governed limit can still change what happens.
+
+    pip install git+https://github.com/OceanGenius/qis-gate
+    qis-gate mcp
+
+Register that command with any MCP client as a **stdio** server. Three tools:
+
+| Tool | What it answers |
+|---|---|
+| `evaluate_action` | May I take this action, given this schedule? Returns the sealed record. |
+| `verify_ledger` | Is this ledger's hash chain intact? |
+| `explain_decision` | Which MARQUE question and KYA dimension does this decision implicate? |
+
+Pass the action **inline** — an agent holds the action, not a file. The
+record hashes the content either way, so nothing is weakened by skipping the
+write.
+
+Three things about it are deliberate:
+
+- **It runs on your machine.** A schedule records what authority you granted
+  and to whom; a ledger is your evidence. Neither has to cross a network to
+  be evaluated, and no hosted service sees either. There are no network calls
+  unless you explicitly ask for the live schema.
+- **It adds no dependencies.** MCP is JSON-RPC over two pipes and is
+  implemented here directly, so the package still installs with one runtime
+  dependency and still runs in an air-gapped build.
+- **A `REJECT` is not a tool error.** `isError` is true only when no decision
+  could be reached at all. Every decision the gate actually reaches comes back
+  with `isError: false`, including the negative ones. An agent framework that
+  retries on tool errors must not read "you are not authorised to do this" as
+  a transient fault — the gate saying no is the gate working.
+
+## Citing this work
+
+This repository implements one part of a working paper; cite the paper.
+
+> Cisneros, G. (2026). *Governing Delegated Authority in Autonomous Finance:
+> The MARQUE Framework for Institutional Accountability Beyond Model Risk.*
+> SSRN 7285180. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7285180
+
+`CITATION.cff` carries the same citation in machine-readable form, so GitHub's
+"Cite this repository" control and reference managers produce it without
+anyone re-typing it. The version it states is checked against `pyproject.toml`
+and the bundled schema on every build of the wider ecosystem, because a
+citation naming a version the code never had is worse than none.
+
+Normative artifacts, if you need to cite what the gate evaluates rather than
+the gate itself:
+
+- Governed-quantity record schema — https://qisfund.com/api/governed-quantity.schema.json
+- The gate's own page — https://qistrust.com/reference-gate/
+- MARQUE — https://qistrust.com/marque/

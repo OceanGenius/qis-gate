@@ -1,0 +1,48 @@
+cff-version: 1.2.0
+title: "qis-gate: the QIS Reference Gate (RG-01)"
+message: >-
+  If you use, extend, or reference this software, cite the working paper it
+  implements. The paper is the argument; this repository is the executable
+  form of one part of it, and the two are versioned together.
+type: software
+authors:
+  - family-names: Cisneros
+    given-names: George
+    website: "https://qistrust.com/"
+repository-code: "https://github.com/OceanGenius/qis-gate"
+url: "https://qistrust.com/reference-gate/"
+abstract: >-
+  A reference implementation that evaluates a proposed agent action against a
+  governed-quantity schedule and records the decision in an append-only,
+  hash-chained ledger. Its PERMIT_ADVISORY outcome names the case a
+  visibility stack cannot: a documented limit that has no runtime
+  enforcement point. Decisions are a pure function of the schedule and the
+  action -- staleness is evaluated against the action's own proposedAt, never
+  wall-clock time -- so a ledger replays deterministically years later.
+version: 1.2.0
+license: MIT
+keywords:
+  - agent governance
+  - delegated authority
+  - model risk management
+  - governed quantity
+  - MARQUE
+  - auditability
+identifiers:
+  - type: url
+    value: "https://qisfund.com/api/governed-quantity.schema.json"
+    description: The governed-quantity record schema this gate implements
+preferred-citation:
+  type: article
+  title: >-
+    Governing Delegated Authority in Autonomous Finance: The MARQUE Framework
+    for Institutional Accountability Beyond Model Risk
+  authors:
+    - family-names: Cisneros
+      given-names: George
+  year: 2026
+  url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7285180"
+  identifiers:
+    - type: other
+      value: "SSRN 7285180"
+      description: SSRN abstract identifier

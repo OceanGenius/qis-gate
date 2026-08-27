@@ -52,6 +52,32 @@ def _read_document(path_or_url: str) -> dict[str, Any]:
         return json.load(f)
 
 
+def validate_schedule(document: Any, *, schema_doc: dict[str, Any] | None = None,
+                      source: str = "<document>") -> Schedule:
+    """Validates an already-parsed schedule against the governed-quantity
+    schema (the bundled copy unless ``schema_doc`` is given).
+
+    Split out of ``load_schedule`` so that a caller holding a schedule in
+    memory validates through exactly the same code as a caller holding a
+    path. The MCP server is that caller. Two validation paths would be two
+    answers to "is this schedule conformant", which is the one question this
+    package exists to answer the same way every time.
+    """
+    schema_doc = schema_doc if schema_doc is not None else load_bundled_schema()
+    validator_cls = jsonschema.validators.validator_for(schema_doc)
+    validator = validator_cls(schema_doc)
+    errors = sorted(validator.iter_errors(document), key=lambda e: list(e.absolute_path))
+    if errors:
+        messages = ["%s: %s" % ("/".join(str(p) for p in e.absolute_path) or "<root>", e.message)
+                    for e in errors]
+        raise ScheduleInvalidError(
+            "schedule %r fails schema validation (%d error(s))" % (source, len(errors)),
+            validation_errors=messages,
+            document=document,
+        )
+    return Schedule(document=document)
+
+
 def load_schedule(path_or_url: str, *, schema_doc: dict[str, Any] | None = None) -> Schedule:
     """Reads a schedule from a local path or a URL and validates it against
     the governed-quantity schema (the bundled copy unless ``schema_doc`` is
@@ -69,19 +95,7 @@ def load_schedule(path_or_url: str, *, schema_doc: dict[str, Any] | None = None)
         # that is a usage error (a wrong path), not a question about the
         # schedule's validity.
         raise ScheduleInvalidError("schedule %r is not valid JSON: %s" % (path_or_url, exc)) from None
-    schema_doc = schema_doc if schema_doc is not None else load_bundled_schema()
-    validator_cls = jsonschema.validators.validator_for(schema_doc)
-    validator = validator_cls(schema_doc)
-    errors = sorted(validator.iter_errors(document), key=lambda e: list(e.absolute_path))
-    if errors:
-        messages = ["%s: %s" % ("/".join(str(p) for p in e.absolute_path) or "<root>", e.message)
-                    for e in errors]
-        raise ScheduleInvalidError(
-            "schedule %r fails schema validation (%d error(s))" % (path_or_url, len(errors)),
-            validation_errors=messages,
-            document=document,
-        )
-    return Schedule(document=document)
+    return validate_schedule(document, schema_doc=schema_doc, source=path_or_url)
 
 
 def load_action(path: str) -> dict[str, Any]:

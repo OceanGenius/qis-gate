@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qis-gate"
-version = "1.1.0"
+version = "1.2.0"
 description = "QIS Reference Gate (RG-01): evaluates a proposed action against a governed-quantity schedule and records the decision."
 readme = "README.md"
 requires-python = ">=3.10"
