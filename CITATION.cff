@@ -6,8 +6,7 @@ message: >-
   form of one part of it, and the two are versioned together.
 type: software
 authors:
-  - family-names: Cisneros
-    given-names: George
+  - name: "QIS Ecosystem"
     website: "https://qistrust.com/"
 repository-code: "https://github.com/OceanGenius/qis-gate"
 url: "https://qistrust.com/reference-gate/"
@@ -32,17 +31,9 @@ identifiers:
   - type: url
     value: "https://qisfund.com/api/governed-quantity.schema.json"
     description: The governed-quantity record schema this gate implements
-preferred-citation:
-  type: article
-  title: >-
-    Governing Delegated Authority in Autonomous Finance: The MARQUE Framework
-    for Institutional Accountability Beyond Model Risk
-  authors:
-    - family-names: Cisneros
-      given-names: George
-  year: 2026
-  url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7285180"
-  identifiers:
-    - type: other
-      value: "SSRN 7285180"
-      description: SSRN abstract identifier
+  - type: url
+    value: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7285180"
+    description: >-
+      SSRN 7285180. Governing Delegated Authority in Autonomous Finance: The
+      MARQUE Framework for Institutional Accountability Beyond Model Risk.
+      The working paper this software implements.

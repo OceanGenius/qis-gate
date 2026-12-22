@@ -291,11 +291,11 @@ Three things about it are deliberate:
 
 This repository implements one part of a working paper; cite the paper.
 
-> Cisneros, G. (2026). *Governing Delegated Authority in Autonomous Finance:
+> *Governing Delegated Authority in Autonomous Finance:
 > The MARQUE Framework for Institutional Accountability Beyond Model Risk.*
-> SSRN 7285180. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7285180
+> Working paper, 2026. SSRN 7285180. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7285180
 
-`CITATION.cff` carries the same citation in machine-readable form, so GitHub's
+`CITATION.cff` carries the software citation and the same paper reference in machine-readable form, so GitHub's
 "Cite this repository" control and reference managers produce it without
 anyone re-typing it. The version it states is checked against `pyproject.toml`
 and the bundled schema on every build of the wider ecosystem, because a
