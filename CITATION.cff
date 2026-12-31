@@ -18,8 +18,8 @@ abstract: >-
   enforcement point. Decisions are a pure function of the schedule and the
   action -- staleness is evaluated against the action's own proposedAt, never
   wall-clock time -- so a ledger replays deterministically years later.
-version: 1.2.0
-license: MIT
+version: 1.3.0
+license-url: "https://qistrust.com/legal"
 keywords:
   - agent governance
   - delegated authority

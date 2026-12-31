@@ -1,6 +1,6 @@
 # qis-gate — QIS Reference Gate (RG-01)
 
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![license](https://img.shields.io/badge/license-QIS%20Dual%20License%20v1.1-blue.svg)](LICENSE)
 [![test](https://github.com/OceanGenius/qis-gate/actions/workflows/test.yml/badge.svg)](https://github.com/OceanGenius/qis-gate/actions/workflows/test.yml)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![changelog](https://img.shields.io/badge/changelog-1.1.0-blue.svg)](CHANGELOG.md)
@@ -307,3 +307,14 @@ the gate itself:
 - Governed-quantity record schema — https://qisfund.com/api/governed-quantity.schema.json
 - The gate's own page — https://qistrust.com/reference-gate/
 - MARQUE — https://qistrust.com/marque/
+
+## License
+
+Version 1.3.0 and later are published by Intelligent Asset Labs and Ocean Genius under the
+[QIS Ecosystem Dual License v1.1](https://qistrust.com/legal). Educational and attributed reference use is free with
+credit. Any commercial use requires QIS's express prior signed written consent: legal@qisfund.com.
+
+Versions 1.0.0 to 1.2.0 were published under the MIT License. Copies received under it keep those terms.
+
+qis-gate installs `jsonschema` and its dependencies, which stay under their own MIT licenses. See
+[THIRD_PARTY.md](THIRD_PARTY.md).

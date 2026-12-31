@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://qisfund.com/api/governed-quantity.schema.json",
  "title": "QIS Governed Quantity Record",
- "description": "The record format Part One of the Schedule Set (QIS-CL-005) defines for every schedule referenced by the QIS clause library's other four instruments: the agent authority grant, the kill-switch covenant, the model provenance representations, and the stressed conditions annex. Full commentary at https://qistrust.com/clause-library/schedule-set. This is an editorial schema, not a certification and not legal advice; retrieval, citation and non-commercial use are free with attribution, and commercial use requires a license: https://qistrust.com/license/ Version 1.0.0 remains published at https://qisfund.com/api/governed-quantity.schema.v1.0.0.json for a citation made against it.",
+ "description": "The record format Part One of the Schedule Set (QIS-CL-005) defines for every schedule referenced by the QIS clause library's other four instruments: the agent authority grant, the kill-switch covenant, the model provenance representations, and the stressed conditions annex. Full commentary at https://qistrust.com/clause-library/schedule-set. This is an editorial schema, not a certification and not legal advice; QIS Ecosystem Dual License v1.1 (https://qistrust.com/legal) permits attributed non-commercial educational and reference use. Commercial implementation requires QIS’s prior signed written consent. Version 1.0.0 remains published at https://qisfund.com/api/governed-quantity.schema.v1.0.0.json for a citation made against it.",
  "version": "1.1.0",
  "type": "object",
  "required": [
